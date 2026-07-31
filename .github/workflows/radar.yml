@@ -1,0 +1,37 @@
+name: radar-regulatorio
+
+# Esto es lo que hace que la herramienta esté "desplegada y corriendo":
+# GitHub ejecuta el pipeline solo, en horario, sin tu máquina prendida.
+on:
+  schedule:
+    - cron: "0 12 * * *"   # todos los días 12:00 UTC (7:00 a.m. Colombia)
+  workflow_dispatch: {}     # botón para correrlo manual desde la pestaña Actions
+
+jobs:
+  run-radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar radar
+        env:
+          # Configura estos secrets en Settings > Secrets del repo:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m src.main
+
+      # Publica el reporte como artefacto descargable de la corrida.
+      - name: Subir reporte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-radar
+          path: reports/*.md
+          if-no-files-found: ignore

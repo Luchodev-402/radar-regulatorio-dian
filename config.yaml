@@ -1,0 +1,34 @@
+# ---------------------------------------------------------------------------
+# Fuentes regulatorias a vigilar.
+# Escalar a otro país = agregar otra entrada aquí (idealmente sin tocar código).
+# Lo que suele cambiar por país es el parser (formato del documento), no la
+# lógica de detección ni de interpretación. Ver README (sección "Escalar").
+# ---------------------------------------------------------------------------
+sources:
+  - id: colombia_dian_factura
+    country: Colombia
+    entity: DIAN
+    description: Anexo técnico de factura electrónica de venta
+
+    # Página índice que lista las versiones publicadas (para modo "vivo":
+    # detectar cuando aparece una versión nueva del anexo).
+    index_url: https://www.dian.gov.co/impuestos/factura-electronica/documentacion/Paginas/documentacion-tecnica.aspx
+
+    # Modo DEMO del reto: comparamos DOS versiones ya publicadas del anexo.
+    # Cambio real y verificable, sin tener que esperar a que cambie en vivo.
+    #   baseline = versión anterior (Resolución 000012 de 2021)
+    #   current  = versión vigente 1.9 (Resolución 000165 de 2023)
+    baseline_url: https://www.dian.gov.co/impuestos/factura-electronica/Documents/Anexo-Tecnico-Resolucion-000012-09022021.pdf
+    current_url: https://www.dian.gov.co/impuestos/factura-electronica/Documents/Anexo-Tecnico-Factura-Electronica-de-Venta-vr-1-9.pdf
+
+    # Regex que reconoce los códigos de reglas de validación dentro del anexo.
+    # La DIAN usa códigos tipo LGC01, FAB01, DSAB14, etc.
+    # AJUSTAR contra el PDF real una vez lo tengas descargado (ver notas del parser).
+    rule_code_pattern: '\b([A-Z]{2,5}\d{2,3})\b'
+
+# Config global del pipeline
+settings:
+  cache_dir: data/cache
+  reports_dir: reports
+  # Slack: opcional. Si defines la variable de entorno SLACK_WEBHOOK_URL,
+  # el notifier manda el resumen al canal. Si no, solo genera el Markdown.
